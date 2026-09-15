@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RMT-Portfolio — Marchenko–Pastur denoising of covariance matrices</title>
+<meta name="description" content="Marchenko–Pastur denoising of covariance matrices with minimum-variance, risk-parity and hierarchical risk-parity portfolios. 7 estimators, 6 allocators, 3 markets, 335 tests.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+<style>
+  :root {
+    --bg: #0a1020;
+    --bg2: #0f1830;
+    --card: #111c33;
+    --line: #1e2d4a;
+    --text: #e6edf7;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --cyan: #38bdf8;
+    --blue: #60a5fa;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10, 16, 32, .82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  nav .brand { font-weight: 700; letter-spacing: .02em; color: var(--text); }
+  nav .links a { color: var(--muted); margin-left: 22px; font-size: 14px; }
+  nav .links a:hover { color: var(--text); text-decoration: none; }
+
+  /* ---------- hero ---------- */
+  header.hero {
+    padding: 72px 0 40px;
+    background:
+      radial-gradient(900px 420px at 80% -10%, rgba(56,189,248,.16), transparent 60%),
+      radial-gradient(700px 380px at 10% 10%, rgba(167,139,250,.10), transparent 60%);
+  }
+  .kicker {
+    color: var(--cyan); font-size: 12px; letter-spacing: .18em;
+    text-transform: uppercase; margin: 0 0 14px;
+  }
+  h1 {
+    font-size: clamp(40px, 7vw, 68px);
+    line-height: 1.05; margin: 0 0 18px; letter-spacing: -.02em;
+  }
+  .lede { font-size: clamp(17px, 2.2vw, 21px); color: #c7d2e4; max-width: 760px; margin: 0 0 12px; }
+  .sub { color: var(--muted); font-size: 15px; margin: 0 0 28px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; border: 1px solid var(--line);
+    background: var(--card); color: var(--text);
+  }
+  .btn:hover { text-decoration: none; border-color: var(--cyan); }
+  .btn.primary { background: var(--cyan); color: #04121f; border-color: var(--cyan); }
+
+  /* ---------- stats ---------- */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    margin: 44px 0 8px;
+  }
+  .stat {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 18px 18px 14px;
+  }
+  .stat .num { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .stat .lbl { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .stat.c1 .num { color: var(--cyan); }
+  .stat.c2 .num { color: var(--green); }
+  .stat.c3 .num { color: var(--amber); }
+  .stat.c4 .num { color: var(--purple); }
+
+  /* ---------- sections ---------- */
+  section { padding: 56px 0 8px; }
+  h2 { font-size: 28px; margin: 0 0 6px; letter-spacing: -.01em; }
+  h3 { font-size: 19px; margin: 28px 0 8px; }
+  .section-sub { color: var(--muted); margin: 0 0 24px; }
+  p { color: #cbd5e1; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 22px; margin: 18px 0;
+  }
+  .card img { width: 100%; border-radius: 10px; display: block; }
+  .card h3 { margin-top: 0; }
+  .card .caption { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+
+  table { border-collapse: collapse; width: 100%; margin: 14px 0 4px; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .win { color: var(--green); font-weight: 700; }
+  .warn { color: var(--amber); font-weight: 700; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .chip {
+    font-size: 13px; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: #0d1730; color: #cbd5e1;
+  }
+  .chip.est { border-color: rgba(56,189,248,.45); color: #bae6fd; }
+  .chip.alloc { border-color: rgba(52,211,153,.45); color: #a7f3d0; }
+
+  pre {
+    background: #08101f; border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px; overflow-x: auto; font-size: 13.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #cbd5e1;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  p code, li code, td code {
+    background: #0d1730; border: 1px solid var(--line);
+    padding: 1px 6px; border-radius: 6px; font-size: .9em;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  footer {
+    margin-top: 64px; padding: 30px 0 44px;
+    border-top: 1px solid var(--line);
+    color: var(--dim); font-size: 13px;
+  }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    nav .links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="brand">RMT-Portfolio</span>
+    <span class="links">
+      <a href="#abstract">Abstract</a>
+      <a href="#results">Results</a>
+      <a href="#methods">Methods</a>
+      <a href="#reproduce">Reproduce</a>
+      <a href="https://github.com/teddyarvin86-coder/rmt-portfolio">GitHub</a>
+    </span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Working paper · Open source</p>
+    <h1>RMT-Portfolio</h1>
+    <p class="lede">
+      Marchenko–Pastur denoising of covariance matrices — and a walk-forward test
+      of whether it actually helps.
+    </p>
+    <p class="sub">
+      Seven covariance estimators × six allocators × three markets, with transaction
+      costs, turnover and 335 unit tests. Every number reproducible from one config file.
+    </p>
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/teddyarvin86-coder/rmt-portfolio">View on GitHub</a>
+      <a class="btn" href="https://github.com/teddyarvin86-coder/rmt-portfolio/blob/main/docs/working_paper.md">Read the working paper</a>
+      <a class="btn" href="https://github.com/teddyarvin86-coder/rmt-portfolio/blob/main/notebooks/quickstart.ipynb">Open the notebook</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat c1"><div class="num">7 / 16</div><div class="lbl">eigenvalues escape the MP bulk</div></div>
+      <div class="stat c2"><div class="num">91.9%</div><div class="lbl">of variance in the signal subspace</div></div>
+      <div class="stat c3"><div class="num">−20.5%</div><div class="lbl">QLIKE loss vs sample, q = 0.25</div></div>
+      <div class="stat c4"><div class="num">335</div><div class="lbl">unit tests, 3 Python versions in CI</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="abstract">
+  <div class="wrap">
+    <h2>Abstract</h2>
+    <p class="section-sub">Why risk-forecast quality, not realised Sharpe, is the right way to judge a covariance estimator.</p>
+    <p>
+      The Markowitz solution <em>w</em>* ∝ Σ⁻¹μ is only as good as Σ — and Σ is not observable.
+      The sample estimate is badly conditioned in high dimension: condition numbers run into the
+      thousands, optimal weights are hypersensitive to the input, and a handful of directions
+      absorb enormous positions.
+    </p>
+    <p>
+      Random matrix theory provides an exact decision rule. Marchenko and Pastur (1967) showed
+      that when the true covariance is the identity, sample eigenvalues are confined to the compact
+      support <strong>λ± = σ²(1 ± √q)²</strong> with q = N/T. Eigenvalues well above λ₊ carry
+      signal; eigenvalues inside the band are indistinguishable from noise. This turns
+      “how should I regularise?” into “which eigenvalues escape the MP band?” — a question with a
+      closed-form answer.
+    </p>
+    <p>
+      We implement the full empirical chain — data pipeline, RMT spectral analysis, seven
+      covariance estimators, six portfolio optimisers, walk-forward backtest with costs and
+      turnover, risk-forecast evaluation, and robustness sweeps — and reach a conclusion that is
+      mostly about <em>measurement</em>: realised Sharpe ratios cannot tell the estimators apart,
+      while ex-ante risk-forecast quality can.
+    </p>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <p class="section-sub">US sector ETF panel unless stated otherwise · 2018–2025 · monthly rebalancing · 10 bp one-way costs.</p>
+
+    <div class="card">
+      <h3>1 · The spectrum is sparse</h3>
+      <img src="assets/fig_spectrum_mp.png" alt="Marchenko–Pastur bulk and the empirical spectrum">
+      <p class="caption">
+        7 of 16 eigenvalues escape the MP upper edge and carry 91.9% of the variance.
+        The 8th eigenvalue falls back inside the band — those directions cannot be
+        distinguished from noise.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>2 · Risk-forecast quality: RMT-RIE is the one clear winner</h3>
+      <img src="assets/headline_qlike.png" alt="QLIKE loss by market: sample covariance vs RMT-RIE">
+      <table>
+        <thead><tr><th>Market</th><th class="num">N</th><th class="num">q</th><th class="num">Sample QLIKE</th><th class="num">RIE QLIKE</th><th class="num">Improvement</th></tr></thead>
+        <tbody>
+          <tr><td>US sector ETF</td><td class="num">16</td><td class="num">0.063</td><td class="num">0.51309</td><td class="num">0.43789</td><td class="num win">−14.7%</td></tr>
+          <tr><td>CN sector ETF</td><td class="num">16</td><td class="num">0.063</td><td class="num">0.60385</td><td class="num">0.51087</td><td class="num win">−15.4%</td></tr>
+          <tr><td>US single stocks</td><td class="num">30</td><td class="num">0.250</td><td class="num">0.44648</td><td class="num">0.35478</td><td class="num win">−20.5%</td></tr>
+        </tbody>
+      </table>
+      <p class="caption">
+        Patton (2011) QLIKE loss — the only ranking criterion that stays robust when the
+        volatility proxy is noisy. RIE ranks first in all three markets, and the gain
+        increases monotonically with q = N/T.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>3 · Realised Sharpe barely distinguishes the estimators</h3>
+      <table>
+        <thead><tr><th>Market</th><th>Winner</th><th class="num">Spread</th></tr></thead>
+        <tbody>
+          <tr><td>CN sector ETF</td><td><code>factor_model</code></td><td class="num">0.163 – 0.179</td></tr>
+          <tr><td>US sector ETF</td><td><code>ledoit_wolf</code></td><td class="num">0.386 – 0.447</td></tr>
+          <tr><td>US single stocks</td><td><code>sample</code></td><td class="num">0.899 – 1.026</td></tr>
+        </tbody>
+      </table>
+      <p class="caption">
+        Three markets, three different winners, spreads under 0.06. A realised Sharpe is a
+        ratio of two noisy quantities; its finite-sample signal-to-noise is not large enough
+        to rank high-dimensional estimators.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>4 · Robustness: the threshold is flat, the noise-scale estimator is not</h3>
+      <div class="two-col">
+        <div>
+          <table>
+            <thead><tr><th>λ₊ multiplier</th><th class="num">0.85</th><th class="num">1.00</th><th class="num">1.15</th></tr></thead>
+            <tbody><tr><td><code>rmt_hard</code> net Sharpe</td><td class="num">0.4020</td><td class="num">0.4004</td><td class="num">0.4048</td></tr></tbody>
+          </table>
+          <p class="caption">Flat — the spread is below 0.007.</p>
+        </div>
+        <div>
+          <table>
+            <thead><tr><th>σ estimator</th><th class="num">median_bulk</th><th class="num">max_eigen</th></tr></thead>
+            <tbody><tr><td><code>rmt_hard</code> net Sharpe</td><td class="num">0.4004</td><td class="num warn">0.2431</td></tr></tbody>
+          </table>
+          <p class="caption">Anchoring σ on the largest eigenvalue collapses.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="methods">
+  <div class="wrap">
+    <h2>Methods</h2>
+    <p class="section-sub">Two registries; every estimator and allocator is tested for its universal properties.</p>
+
+    <h3>Covariance estimators (7)</h3>
+    <div class="chips">
+      <span class="chip est">sample</span>
+      <span class="chip est">ledoit_wolf</span>
+      <span class="chip est">constant_corr</span>
+      <span class="chip est">rmt_hard</span>
+      <span class="chip est">rmt_soft</span>
+      <span class="chip est">rmt_rie · QuEST</span>
+      <span class="chip est">factor_model</span>
+    </div>
+
+    <h3>Portfolio allocators (6)</h3>
+    <div class="chips">
+      <span class="chip alloc">equal_weight</span>
+      <span class="chip alloc">inverse_variance</span>
+      <span class="chip alloc">minimum_variance</span>
+      <span class="chip alloc">risk_parity · ERC</span>
+      <span class="chip alloc">hrp</span>
+      <span class="chip alloc">max_diversification</span>
+    </div>
+
+    <h3>Two conventions that matter</h3>
+    <p>
+      <strong>All RMT estimators operate on the correlation scale</strong>, not the covariance scale —
+      the Stieltjes balance 1 − q + qλm is only valid at unit variance. The pipeline standardises
+      C = D⁻¹ΣD⁻¹, denoises, then restores Σ̃ = DC̃D.
+    </p>
+    <p>
+      <strong>The RIE Stieltjes transform is solved self-consistently</strong> (QuEST fixed point),
+      not by a naive discrete sum. The naive version is dominated by the regularisation parameter η —
+      the trace ratio collapsed from 1.02 to 0.0004 as η went from 10⁻¹ to 10⁻⁴.
+    </p>
+  </div>
+</section>
+
+<section id="reproduce">
+  <div class="wrap">
+    <h2>Reproduce</h2>
+    <p class="section-sub">One config file, one command per experiment, 335 tests.</p>
+<pre><code>git clone https://github.com/teddyarvin86-coder/rmt-portfolio.git
+cd rmt-portfolio
+pip install -e ".[all]"
+
+# spectral analysis → figure groups A &amp; B
+python experiments/run_spectrum_analysis.py --universe us_sector_etf
+
+# main backtest on all three universes
+python experiments/run_main_backtest.py --universe us_sector_etf --tag main
+python experiments/run_main_backtest.py --universe cn_sector_etf  --tag main
+python experiments/run_main_backtest.py --universe us_single_stock --window 120 --tag highq
+
+# risk-forecast evaluation — the core result
+python experiments/run_risk_forecast.py --universe us_sector_etf
+
+# robustness sweeps (window / frequency / threshold / cost / sigma / universe)
+python experiments/run_robustness.py --sweep all --universe us_sector_etf
+
+# all 22 figures
+python experiments/run_figures.py --group all
+
+# tests
+pytest</code></pre>
+    <p>
+      Full instructions, configuration reference and the “four bugs we found and fixed” section are in the
+      <a href="https://github.com/teddyarvin86-coder/rmt-portfolio#readme">README</a>.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>
+      RMT-Portfolio · MIT License ·
+      <a href="https://github.com/teddyarvin86-coder/rmt-portfolio">GitHub</a> ·
+      <a href="https://github.com/teddyarvin86-coder/rmt-portfolio/blob/main/docs/working_paper.md">Working paper</a> ·
+      <a href="https://github.com/teddyarvin86-coder/rmt-portfolio/blob/main/CITATION.cff">Cite</a>
+    </p>
+    <p>Every number on this page is generated by the code in the repository.</p>
+  </div>
+</footer>
+
+</body>
+</html>

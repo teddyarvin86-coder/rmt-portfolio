@@ -1,0 +1,77 @@
+name: Bug report
+description: Something is broken or gives a wrong number
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please fill in as much as you can —
+        a reproducible example is worth more than a long description.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+      placeholder: "When I run `denoise(returns, method='rmt_rie')` I get ... but I expected ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands or a minimal code snippet.
+      render: bash
+      placeholder: |
+        git clone https://github.com/teddyarvin86-coder/rmt-portfolio.git
+        pip install -e ".[all]"
+        python -c "..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What you expected to happen instead.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Package version / commit
+      description: Output of `git rev-parse --short HEAD` or the version in `pyproject.toml`.
+      placeholder: "1.0.0 (commit hash)"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other
+    validations:
+      required: false
+
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      placeholder: "3.12.3"
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Traceback / log output
+      description: Paste the full traceback if there is one.
+      render: text
+    validations:
+      required: false

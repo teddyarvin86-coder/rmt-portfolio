@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Working paper
+    url: https://github.com/teddyarvin86-coder/rmt-portfolio/blob/main/docs/working_paper.md
+    about: Methodology, results and limitations are documented here.
+  - name: Questions & discussion
+    url: https://github.com/teddyarvin86-coder/rmt-portfolio/discussions
+    about: Ask a question or start a discussion about the methodology.
